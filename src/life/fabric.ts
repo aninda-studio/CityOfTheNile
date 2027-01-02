@@ -25,6 +25,8 @@ import {
   type SimContext,
   Terrain,
 } from '../core/types';
+import { ageOf } from './ages';
+import { isOfBrick } from './handwork';
 import { drawn, scatter } from './scatter';
 
 /** One thing that stands on the free ground. */
@@ -320,6 +322,7 @@ class Grower {
   private readonly marks: Uint8Array;
   private readonly map: MapState;
   private readonly early: boolean;
+  private readonly age: number;
 
   constructor(
     private readonly s: GameState,
@@ -329,6 +332,7 @@ class Grower {
     this.map = s.map;
     this.byId = new Map(s.buildings.map((b) => [b.id, b]));
     this.early = ctx.mission.yearBC >= EARLY_UNTIL_BC;
+    this.age = ageOf(ctx.mission.yearBC);
     this.marks = new Uint8Array(this.map.w * this.map.h);
     this.survey();
     for (const b of s.buildings) this.keepDoorsClear(b);
@@ -442,8 +446,9 @@ class Grower {
   }
 
   private wishesOf(b: Building, def: BuildingDef, stood: number): readonly Wish[] {
-    const fresh = (def.cost.mudbrick ?? 0) > 0 && b.since !== undefined && stood < BRICKS_STAY;
-    if (b.built < 1) return (def.cost.mudbrick ?? 0) > 0 ? [BRICKS] : [];
+    const ofBrick = (def.cost.mudbrick ?? 0) > 0 && isOfBrick(b.type, this.age);
+    const fresh = ofBrick && b.since !== undefined && stood < BRICKS_STAY;
+    if (b.built < 1) return ofBrick ? [BRICKS] : [];
     const list = b.type === 'house' ? homeWishes(b.level ?? 1) : (WISHES[b.type] ?? []);
     return fresh ? [BRICKS, ...list] : list;
   }

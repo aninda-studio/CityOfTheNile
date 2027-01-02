@@ -226,7 +226,7 @@ site, and is worked out anew from the state (`src/life/fabric.ts`, a pure functi
 | `fence` | 2x1, 1x2 | reeds or thorn | round gardens, near fields |
 | `ash` | 1x1, 2x2 | rubbish: ash, sherds, straw, bones, a dog's favourite place | on the edge of the town, down the slope, away from the river side and the doors |
 | `wood` | 1x1 | brushwood, dung cakes, palm ribs stacked to dry | beside homes and bakeries |
-| `bricks` | 1x1 | a few rows of bricks and the pit they came from | near anything under construction or lately built |
+| `bricks` | 1x1 | a few rows of bricks and the pit they came from | from mission 3 on near anything of brick that is under construction or lately built |
 | `plot` | 1x1, 2x1 | a small kitchen bed with its water channel | near water, behind homes |
 | `loom` | 1x1 | a ground loom pegged out in the open | near homes and the weaver |
 | `ruin` | 2x2, 2x1 | a home given up long ago, rain-worn, with a path across it | where homes were taken away, and in old towns |

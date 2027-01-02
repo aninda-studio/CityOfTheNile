@@ -217,9 +217,11 @@ const WITHOUT_WALLS: Readonly<Partial<Record<BuildingId, readonly Hand[]>>> = {
   woodcutter: [WOOD],
 };
 
+/** Whether walls of brick stand there in that age. Elsewhere nobody brings bricks, and none are made beside the site. */
+export const isOfBrick = (type: BuildingId, age: number): boolean =>
+  age >= BRICKS_FROM && !OF_STONE.has(type) && !WITHOUT_WALLS[type];
+
 export function suppliesFor(type: BuildingId, age: number): readonly Hand[] {
-  const own = WITHOUT_WALLS[type];
-  if (own) return own;
-  if (OF_STONE.has(type)) return RUBBLE_AND_WATER;
-  return age < BRICKS_FROM ? REEDS_AND_MUD : BRICKS_AND_MORTAR;
+  if (isOfBrick(type, age)) return BRICKS_AND_MORTAR;
+  return WITHOUT_WALLS[type] ?? (OF_STONE.has(type) ? RUBBLE_AND_WATER : REEDS_AND_MUD);
 }

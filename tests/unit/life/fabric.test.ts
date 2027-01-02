@@ -149,6 +149,21 @@ describe('the fabric of a town', () => {
     expect(count(old)).toBeGreaterThan(count(middle));
   });
 
+  it('makes bricks only beside what is walled with them, and none in the ages before', () => {
+    const beside = (mission: string, type: BuildingId): number => {
+      const { s, ctx } = plain(mission);
+      for (let row = 0; row < 5; row++)
+        for (let col = 0; col < 5; col++) home(s, 14 + col * 6, 14 + row * 6, undefined, 1, type).built = 0.4;
+      return growFabric(s, ctx, ALL).filter((p) => p.name === 'fab-bricks').length;
+    };
+    for (const type of ['granary', 'potter', 'storehouse'] as const) {
+      expect(beside('m3', type), `${type} in m3`).toBeGreaterThan(10);
+      expect(beside('m2', type), `${type} in m2`).toBe(0);
+    }
+    for (const type of ['well', 'dock', 'market', 'shaduf', 'garden', 'pyramid'] as const)
+      expect(beside('m5', type), type).toBe(0);
+  });
+
   it('gives way to what the player builds, and leaves what is far away as it was', () => {
     const { s, ctx } = quarter();
     const before = growFabric(s, ctx, ALL);
